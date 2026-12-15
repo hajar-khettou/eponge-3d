@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Éponge 3D avec ou sans masque</title>
+<meta name="claude:search" content="Page de résultats d'une reconstruction 3D par photogrammétrie (COLMAP) d'une éponge sous-marine jaune, comparant une méthode sans masque et une méthode avec masques d'image. Elle montre des nuages de points animés qui tournent en 3D, des captures CloudCompare, des barres de nombre de points et une analyse. Fond bleu océan et accents jaunes, dans l'esprit d'un rapport de projet de vision par ordinateur.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#04202c;--deep:#021821;--band:#073142;--ink:#e6f3f6;--soft:#9fc3cc;--sun:#f5b700;--blue:#3fa7ff;--orange:#ff9f1c;--red:#ff4f45;--line:#164a5c}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Sora,Inter,system-ui,sans-serif;line-height:1.08;margin:0 0 .5em}
+h1{font-size:clamp(32px,4.6vw,52px);font-weight:700}
+h2{font-size:clamp(26px,3.2vw,38px);font-weight:600}
+h3{font-size:19px;font-weight:600;line-height:1.3}
+p{margin:0 0 1em;max-width:68ch}
+a{color:var(--sun)}
+img{max-width:100%;height:auto;display:block}
+code{font:14px/1.4 ui-monospace,Consolas,monospace;background:var(--deep);padding:2px 6px;border-radius:4px;overflow-wrap:anywhere}
+.band{padding-block:clamp(36px,5vw,72px);padding-inline:max(5vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+.alt{background:var(--band)}
+.deep{background:var(--deep)}
+.kicker{color:var(--soft);font-weight:500;margin-bottom:14px}
+.muted{color:var(--soft)}
+.small{font-size:14px;color:var(--soft)}
+
+/* Premier ecran */
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(24px,4vw,56px);align-items:center}
+.hero figure{margin:0;background:#1b1b1f;border-radius:14px;overflow:hidden}
+.hero figure img{width:100%}
+.hero figcaption{padding:10px 14px;font-size:14px;color:var(--soft);background:var(--deep)}
+.sw{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;vertical-align:baseline}
+.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;border-top:1px solid var(--line);margin-top:26px}
+.figs div{padding:14px 12px 0 0}
+.figs b{display:block;font:600 clamp(26px,3vw,36px)/1.1 Sora,Inter,sans-serif;color:var(--sun)}
+.figs span{font-size:14px;color:var(--soft);display:block;line-height:1.35;margin-top:4px}
+
+nav.scroll{position:sticky;top:0;z-index:5;background:var(--deep);border-bottom:1px solid var(--line);display:flex;gap:4px;overflow-x:auto;padding:0 max(5vw,16px)}
+nav.scroll a{flex:none;color:var(--ink);text-decoration:none;padding:13px 14px;font-weight:500;font-size:15px}
+nav.scroll a:hover,nav.scroll a:focus-visible{color:var(--sun)}
+@media(max-width:900px){nav.scroll{position:static}}
+
+/* Methodes */
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(20px,3vw,40px)}
+ol.steps{list-style:none;padding:0;margin:0;counter-reset:s}
+ol.steps li{counter-increment:s;position:relative;padding:0 0 18px 46px}
+ol.steps li::before{content:counter(s);position:absolute;left:0;top:0;width:32px;height:32px;border-radius:50%;background:var(--sun);color:#1a1300;font:700 15px/32px Sora,sans-serif;text-align:center}
+ol.steps li b{display:block}
+.out{color:var(--sun);font-weight:600}
+figure{margin:0}
+figcaption{font-size:14px;color:var(--soft);margin-top:8px;line-height:1.45}
+.wide{margin-top:32px}
+
+/* Barres */
+.bars{display:grid;gap:16px;margin:8px 0 10px}
+.bar .lab{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+.bar .lab span:last-child{font-variant-numeric:tabular-nums;font-weight:600}
+.bar .track{background:var(--deep);border-radius:6px;height:22px;overflow:hidden}
+.bar .fill{height:100%;border-radius:6px}
+.bar .sub{font-size:14px;color:var(--soft);margin-top:4px}
+
+/* Galerie */
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(14px,2.5vw,28px);margin:18px 0 40px}
+.gif{background:#1b1b1f;border-radius:12px;overflow:hidden}
+.gif img{width:100%}
+.gif figcaption{margin:0;padding:10px 14px;background:var(--deep)}
+.solo{max-width:560px;margin:18px auto 40px}
+.cc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(14px,2.5vw,24px);margin-top:18px}
+.cc img{border-radius:10px}
+
+.points{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(18px,3vw,36px)}
+.points div h3{color:var(--sun)}
+.copy{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px}
+.copy code{font-size:15px;padding:10px 14px}
+button{font:600 15px Inter,sans-serif;min-height:44px;padding:0 18px;border-radius:8px;border:1px solid var(--sun);background:transparent;color:var(--sun);cursor:pointer}
+button:hover{background:var(--sun);color:#1a1300}
+button:focus-visible,a:focus-visible{outline:2px solid var(--sun);outline-offset:2px}
+
+@media(max-width:860px){.hero,.two,.points{grid-template-columns:minmax(0,1fr)}.figs{grid-template-columns:repeat(2,minmax(0,1fr))}.figs div{padding-bottom:12px}}
+@media(max-width:560px){.pair,.cc{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+
+<header class="band">
+  <div class="in hero">
+    <div>
+      <p class="kicker">Reconstruction 3D d’une éponge sous-marine · COLMAP</p>
+      <h1>Avec ou sans masque, c’est la même éponge, mais le masque donne 25&nbsp;% de points en plus</h1>
+      <p class="muted">Deux méthodes de reconstruction sont comparées sur 169 photos sous-marines : l’une utilise les images entières, l’autre ne détecte des points que dans un masque de l’éponge. Les deux nuages se recouvrent à 90&nbsp;%.</p>
+      <div class="figs">
+        <div><b>2&nbsp;792</b><span>points sans masque</span></div>
+        <div><b>3&nbsp;480</b><span>points avec masque</span></div>
+        <div><b>90&nbsp;%</b><span>de recouvrement entre les deux</span></div>
+        <div><b>1&nbsp;206</b><span>points retirés par le filtre</span></div>
+      </div>
+    </div>
+    <figure>
+      <img src="gifs/6_superposition_sans_vs_avec_masque.gif" width="600" height="600" alt="Les deux nuages de l’éponge superposés, en rotation : bleu sans masque, orange avec masque">
+      <figcaption><span class="sw" style="background:var(--blue)"></span>sans masque &nbsp; <span class="sw" style="background:var(--orange)"></span>avec masque : les deux nuages superposés, dans le même repère</figcaption>
+    </figure>
+  </div>
+</header>
+
+<nav class="scroll" aria-label="Sections">
+  <a href="#donnees">Données</a><a href="#methodes">Méthodes</a><a href="#resultats">Résultats</a><a href="#animations">Animations 3D</a><a href="#cloudcompare">CloudCompare</a><a href="#analyse">Analyse</a>
+</nav>
+
+<section class="band alt" id="donnees">
+  <div class="in two">
+    <div>
+      <h2>169 photos, toutes recalées</h2>
+      <p>Les photos sous-marines (5568&nbsp;×&nbsp;4872 pixels) montrent une éponge jaune branchue, prise tout autour, avec une mire de couleurs dans le champ. La reconstruction est faite avec COLMAP via pycolmap, avec une caméra unique de modèle OPENCV. Les 169 photos ont toutes été placées dans le modèle.</p>
+      <p>Les deux méthodes partagent les mêmes positions de caméra : leurs nuages sont donc dans le même repère et se superposent directement.</p>
+    </div>
+    <figure>
+      <img src="img/photo_masque.jpg" width="2000" height="1172" alt="Deux photos de l’éponge, leur masque binaire et la superposition">
+      <figcaption>Deux photos (GPAB7420 et GPAB7273), leur masque, et la superposition : seules les zones blanches du masque servent à détecter des points.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="band" id="methodes">
+  <div class="in">
+    <h2>Deux chaînes de traitement</h2>
+    <div class="two" style="margin-top:22px">
+      <div>
+        <h3>Méthode 1 : sans masque</h3>
+        <ol class="steps">
+          <li><b><code>sfm.py</code></b>Extraction SIFT sur les images entières (6&nbsp;000 points au plus par image, images réduites à 2&nbsp;000 pixels), appariement exhaustif, reconstruction incrémentale. <span class="out">94&nbsp;994 points</span> pour toute la scène.</li>
+          <li><b><code>isoler_eponge.py</code></b>On garde les points jaune-orangé, puis le plus grand groupe de points reliés (voisins à moins de 0,5 unité). <span class="out">2&nbsp;792 points</span>.</li>
+        </ol>
+      </div>
+      <div>
+        <h3>Méthode 2 : avec masque</h3>
+        <ol class="steps">
+          <li><b><code>1_masques.py</code></b>Masque de l’éponge sur chaque photo : seuillage de couleur, fermeture morphologique, suppression des zones de moins de 1&nbsp;500 pixels, dilatation.</li>
+          <li><b><code>2_detection.py</code></b>Extraction SIFT dans le masque seulement (10&nbsp;000 points au plus par image, images jusqu’à 4&nbsp;000 pixels, seuil abaissé à 0,004), appariement exhaustif.</li>
+          <li><b><code>3_triangulation.py</code></b>Triangulation avec les positions de caméra de la méthode 1, gardées fixes. <span class="out">4&nbsp;686 points</span>.</li>
+          <li><b><code>4_filtre.py</code></b>Même filtre de couleur et même sélection du plus grand groupe que la méthode 1. <span class="out">3&nbsp;480 points</span>.</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band alt" id="resultats">
+  <div class="in two">
+    <div>
+      <h2>Le masque donne plus de points, un peu plus serrés</h2>
+      <p>Après filtrage, l’éponge obtenue avec masque compte 688 points de plus que celle obtenue sans masque. Son espacement médian entre voisins est aussi plus faible : le nuage est un peu plus dense.</p>
+      <p class="small">Distances en unités COLMAP : la reconstruction n’a pas d’échelle réelle. Le nuage complet de la méthode 1 (94&nbsp;994 points, dont le fond marin) n’est pas dans les barres.</p>
+    </div>
+    <div class="bars" id="bars"></div>
+  </div>
+</section>
+
+<section class="band" id="animations">
+  <div class="in">
+    <h2>Les nuages en 3D</h2>
+    <p class="muted">Chaque animation fait un tour complet. Les éponges sont affichées avec le même cadrage et la même échelle, le fond marin rendu horizontal.</p>
+
+    <h3 style="margin-top:28px">Sans masque contre avec masque</h3>
+    <div class="pair">
+      <figure class="gif"><img loading="lazy" src="gifs/2_sans_masque_eponge_isolee.gif" width="600" height="600" alt="Éponge isolée sans masque, en rotation"><figcaption>Sans masque, éponge isolée : 2&nbsp;792 points</figcaption></figure>
+      <figure class="gif"><img loading="lazy" src="gifs/4_avec_masque_apres_filtre.gif" width="600" height="600" alt="Éponge avec masque après filtre, en rotation"><figcaption>Avec masque, après filtre : 3&nbsp;480 points</figcaption></figure>
+    </div>
+
+    <h3>Ce que retire le filtre</h3>
+    <div class="pair">
+      <figure class="gif"><img loading="lazy" src="gifs/3_avec_masque_avant_filtre.gif" width="600" height="600" alt="Éponge avec masque avant filtre, en rotation"><figcaption>Avec masque, avant filtre : 4&nbsp;686 points</figcaption></figure>
+      <figure class="gif"><img loading="lazy" src="gifs/5_effet_du_filtre.gif" width="600" height="600" alt="Points retirés par le filtre en rouge"><figcaption><span class="sw" style="background:var(--red)"></span>les 1&nbsp;206 points retirés, sur les 3&nbsp;480 gardés</figcaption></figure>
+    </div>
+
+    <h3>Toute la scène, sans masque</h3>
+    <figure class="gif solo"><img loading="lazy" src="gifs/1_sans_masque_nuage_complet.gif" width="600" height="600" alt="Nuage complet de la scène sans masque, en rotation"><figcaption>L’éponge est la petite forme jaune au centre ; le reste est le fond marin. L’animation affiche 40&nbsp;000 points tirés au hasard parmi les 94&nbsp;994.</figcaption></figure>
+
+    <h3>Les trois éponges côte à côte</h3>
+    <figure class="gif" style="margin-top:18px"><img loading="lazy" src="gifs/7_comparaison_cote_a_cote.gif" width="1350" height="500" alt="Les trois nuages de l’éponge côte à côte, en rotation synchronisée"><figcaption>Sans masque isolée, avec masque avant filtre, avec masque après filtre : rotation synchronisée.</figcaption></figure>
+  </div>
+</section>
+
+<section class="band alt" id="cloudcompare">
+  <div class="in">
+    <h2>Les mêmes fichiers dans CloudCompare</h2>
+    <p class="muted">Les fichiers .ply ont été ouverts dans CloudCompare, sous le même angle de vue. La barre d’échelle est en unités COLMAP.</p>
+    <div class="cc">
+      <figure><img loading="lazy" src="img/cc_nuage_complet.png" width="1397" height="810" alt="CloudCompare : nuage complet sans masque"><figcaption>Nuage complet sans masque</figcaption></figure>
+      <figure><img loading="lazy" src="img/cc_eponge_isolee.png" width="1397" height="810" alt="CloudCompare : éponge isolée sans masque"><figcaption>Sans masque, éponge isolée</figcaption></figure>
+      <figure><img loading="lazy" src="img/cc_avant_filtre.png" width="1397" height="810" alt="CloudCompare : éponge avec masque avant filtre"><figcaption>Avec masque, avant filtre</figcaption></figure>
+      <figure><img loading="lazy" src="img/cc_apres_filtre.png" width="1397" height="810" alt="CloudCompare : éponge avec masque après filtre"><figcaption>Avec masque, après filtre</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="analyse">
+  <div class="in">
+    <h2>Ce qu’il faut en retenir</h2>
+    <div class="points" style="margin-top:18px">
+      <div><h3>La forme ne change pas</h3><p>Les deux éponges ont la même étendue, environ 1,8&nbsp;×&nbsp;2,4&nbsp;×&nbsp;5,3 unités. 89&nbsp;% des points avec masque ont un point sans masque à moins de 0,088 unité (deux fois l’espacement médian), et 90&nbsp;% dans l’autre sens.</p></div>
+      <div><h3>Le gain ne vient pas que du masque</h3><p>La détection avec masque utilise aussi des réglages plus généreux : 10&nbsp;000 points par image au lieu de 6&nbsp;000, images de 4&nbsp;000 pixels au lieu de 2&nbsp;000, seuil de détection abaissé. Une partie des 25&nbsp;% de points en plus peut venir de ces réglages.</p></div>
+      <div><h3>Le filtre reste nécessaire</h3><p>Même avec masque, 26&nbsp;% des points triangulés sont retirés par le filtre de couleur : le masque est dilaté et laisse passer des points du bord ou du fond proches de l’éponge.</p></div>
+      <div><h3>Limites</h3><p>La méthode avec masque dépend de la méthode sans masque pour les positions des caméras. Les seuils de couleur ont été réglés à la main. Les nuages sont épars (pas de reconstruction dense) et n’ont pas d’échelle réelle.</p></div>
+    </div>
+  </div>
+</section>
+
+<footer class="band deep">
+  <div class="in">
+    <h3>Régénérer les animations</h3>
+    <p class="muted">Les animations sont produites à partir des fichiers .ply du projet par le script <code>6_gifs.py</code>, lancé dans le dossier du projet :</p>
+    <div class="copy"><code id="cmd">python3 6_gifs.py</code><button id="cp" type="button">Copier</button></div>
+  </div>
+</footer>
+
+<script>
+{
+  const nuages = [
+    { nom: "Sans masque, éponge isolée", n: 2792, esp: "0,044", c: "var(--blue)" },
+    { nom: "Avec masque, avant filtre", n: 4686, esp: "0,038", c: "var(--soft)" },
+    { nom: "Avec masque, après filtre", n: 3480, esp: "0,040", c: "var(--orange)" },
+  ];
+  const max = Math.max(...nuages.map(x => x.n));
+  const fmt = n => n.toLocaleString("fr-FR");
+  document.getElementById("bars").innerHTML = nuages.map(x =>
+    `<div class="bar"><div class="lab"><span>${x.nom}</span><span>${fmt(x.n)} points</span></div>
+     <div class="track"><div class="fill" style="width:${(x.n / max * 100).toFixed(1)}%;background:${x.c}"></div></div>
+     <div class="sub">Espacement médian : ${x.esp} unité</div></div>`).join("");
+
+  const cp = document.getElementById("cp");
+  cp.addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(document.getElementById("cmd").textContent); cp.textContent = "Copié"; }
+    catch (e) { cp.textContent = "Copie impossible"; }
+    setTimeout(() => { cp.textContent = "Copier"; }, 1800);
+  });
+}
+</script>
+</body>
+</html>

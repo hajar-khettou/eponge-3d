@@ -60,10 +60,48 @@ Les deux méthodes partagent les mêmes positions de caméra : leurs nuages sont
 ## Contenu du dépôt
 
 ```
-index.html   page de résultats (publiée avec GitHub Pages)
-gifs/        animations 360° des nuages de points
-img/         exemple photo + masque, captures CloudCompare
+index.html         page de résultats (publiée avec GitHub Pages)
+gifs/              animations 360° des nuages de points
+img/               exemple photo + masque, captures CloudCompare
+sfm.py             méthode 1 : reconstruction sans masque
+isoler_eponge.py   méthode 1 : isolement de l’éponge
+1_masques.py       méthode 2 : masques de l’éponge
+2_detection.py     méthode 2 : détection dans les masques
+3_triangulation.py méthode 2 : triangulation avec caméras fixes
+4_filtre.py        méthode 2 : filtre couleur
+5_visualiser.py    visualisation 3D des nuages
+6_gifs.py          génération des GIF
+verif.py           nombre de points détectés par image (avec / sans masque)
+work/              nuages .ply de la méthode 1
+work2/             nuages .ply de la méthode 2
+requirements.txt   dépendances Python
 ```
+
+Les photos d’origine (169 images, environ 480 Mo), les masques et les bases COLMAP ne sont pas dans le dépôt : ils sont trop lourds et les scripts les régénèrent.
+
+## Relancer le projet
+
+Les scripts se lancent depuis la racine du dépôt, avec les photos dans un dossier `images/`.
+
+```bash
+pip install -r requirements.txt
+
+# Méthode 1 : sans masque
+python3 sfm.py
+python3 isoler_eponge.py
+
+# Méthode 2 : avec masque (a besoin de work/sparse/0, produit par sfm.py)
+python3 1_masques.py
+python3 2_detection.py
+python3 3_triangulation.py
+python3 4_filtre.py
+
+# Visualisation
+python3 5_visualiser.py
+python3 6_gifs.py
+```
+
+Pour seulement regarder les résultats, pas besoin des photos : les fichiers `.ply` de `work/` et `work2/` s’ouvrent directement avec `5_visualiser.py` ou CloudCompare.
 
 ## Outils utilisés
 

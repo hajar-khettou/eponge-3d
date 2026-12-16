@@ -1,0 +1,12 @@
+# Photos d'origine (trop lourdes pour le depot)
+images/
+# Masques, regeneres par 1_masques.py
+masks/
+# Bases COLMAP et modeles intermediaires, regeneres par les scripts
+*.db
+*.db-shm
+*.db-wal
+work/sparse/
+work2/modele_txt/
+work2/tri/
+__pycache__/
